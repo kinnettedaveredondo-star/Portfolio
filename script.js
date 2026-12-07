@@ -180,4 +180,174 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
+// ============================================
+// Parallax Background
+// ============================================
+(function initializeParallaxBackground() {
+    const canvases = [
+        document.getElementById('parallax-particles'),
+        document.getElementById('parallax-orbs')
+    ];
+    const contexts = canvases.map(canvas => canvas.getContext('2d'));
+    const footer = document.querySelector('.footer');
 
+    let width = 0;
+    let height = 0;
+    let scrollPosition = window.scrollY;
+    let previousScrollPosition = scrollPosition;
+    let parallaxSpeed = 1;
+    const mouse = { x: 0, y: 0 };
+
+    function resizeCanvases() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvases.forEach(canvas => {
+            canvas.width = width;
+            canvas.height = height;
+        });
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('scroll', () => {
+        scrollPosition = window.scrollY;
+    });
+    window.addEventListener('mousemove', event => {
+        mouse.x = event.clientX;
+        mouse.y = event.clientY;
+    });
+    resizeCanvases();
+
+    function getParallaxSpeed() {
+        const footerCenter = footer.offsetTop + footer.offsetHeight / 2;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - height);
+        const footerScrollPosition = Math.min(
+            maxScroll,
+            Math.max(0, footerCenter - height / 2)
+        );
+        const progress = footerScrollPosition === 0
+            ? 1
+            : Math.min(1, scrollPosition / footerScrollPosition);
+
+        return 1 + progress * 3;
+    }
+
+    function moveWithScroll(position, scrollDelta) {
+        return ((position - scrollDelta * 0.2) % height + height) % height;
+    }
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.vx = Math.random() - 0.5;
+            this.vy = Math.random() - 0.5;
+        }
+
+        update(speed) {
+            this.x += this.vx * speed;
+            this.y += this.vy * speed;
+
+            if (this.x < 0 || this.x > width) this.vx *= -1;
+            if (this.y < 0 || this.y > height) this.vy *= -1;
+        }
+
+        draw(context, glow) {
+            context.beginPath();
+            context.arc(this.x, this.y, 2, 0, Math.PI * 2);
+            context.fillStyle = `rgba(0, 200, 255, ${glow})`;
+            context.fill();
+        }
+    }
+
+    const particles = Array.from({ length: 80 }, () => new Particle());
+
+    function drawParticles(context) {
+        context.clearRect(0, 0, width, height);
+
+        const speed = 0.5 * parallaxSpeed;
+        const glow = 0.3 + scrollPosition * 0.0005;
+        const distanceLimit = 100 + scrollPosition * 0.05;
+        const scrollDelta = scrollPosition - previousScrollPosition;
+
+        particles.forEach(particle => {
+            particle.y = moveWithScroll(particle.y, scrollDelta);
+            particle.update(speed);
+            particle.draw(context, glow);
+        });
+
+        for (let a = 0; a < particles.length; a++) {
+            for (let b = a + 1; b < particles.length; b++) {
+                const dx = particles[a].x - particles[b].x;
+                const dy = particles[a].y - particles[b].y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < distanceLimit) {
+                    context.strokeStyle = `rgba(0, 200, 255, ${1 - distance / distanceLimit})`;
+                    context.beginPath();
+                    context.moveTo(particles[a].x, particles[a].y);
+                    context.lineTo(particles[b].x, particles[b].y);
+                    context.stroke();
+                }
+            }
+        }
+    }
+
+    class Orb {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.size = 20 + Math.random() * 40;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+        }
+
+        update(speed) {
+            this.x += this.vx * speed;
+            this.y += this.vy * speed;
+
+            if (this.x < 0 || this.x > width) this.vx *= -1;
+            if (this.y < 0 || this.y > height) this.vy *= -1;
+
+            this.x += (mouse.x - this.x) * 0.001;
+            this.y += (mouse.y - this.y) * 0.001;
+        }
+
+        draw(context) {
+            const gradient = context.createRadialGradient(
+                this.x, this.y, 0,
+                this.x, this.y, this.size
+            );
+            gradient.addColorStop(0, 'rgba(0, 200, 255, 0.25)');
+            gradient.addColorStop(1, 'rgba(0, 200, 255, 0)');
+
+            context.fillStyle = gradient;
+            context.beginPath();
+            context.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            context.fill();
+        }
+    }
+
+    const orbs = Array.from({ length: 15 }, () => new Orb());
+
+    function drawOrbs(context) {
+        context.clearRect(0, 0, width, height);
+        const speed = parallaxSpeed;
+        const scrollDelta = scrollPosition - previousScrollPosition;
+
+        orbs.forEach(orb => {
+            orb.y = moveWithScroll(orb.y, scrollDelta);
+            orb.update(speed);
+            orb.draw(context);
+        });
+    }
+
+    function animate() {
+        parallaxSpeed = getParallaxSpeed();
+        drawParticles(contexts[0]);
+        drawOrbs(contexts[1]);
+        previousScrollPosition = scrollPosition;
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+})();

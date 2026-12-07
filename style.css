@@ -66,6 +66,20 @@ body::after {
     z-index: 0;
 }
 
+.parallax-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+#parallax-particles {
+    z-index: -2;
+}
+
+#parallax-orbs {
+    z-index: -1;
+}
+
 @keyframes drift {
     0%, 100% { transform: translateY(0px) translateX(0px); }
     50% { transform: translateY(-40px) translateX(-30px); }
@@ -390,8 +404,8 @@ body::after {
    ============================================ */
 .about {
     padding: 100px 0;
-    background: var(--bg-darker);
-    border-top: 1px solid rgba(0, 212, 255, 0.1);
+    background: rgba(26, 31, 58, 0.7);
+    border-top: 1px solid rgba(29, 31, 31, 0.1);
     border-bottom: 1px solid rgba(0, 212, 255, 0.1);
 }
 
@@ -541,12 +555,51 @@ body::after {
     z-index: 2;
 }
 
+.ccna-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 200px;
+}
+
+.ccna-logo-img {
+    /* width: 90px; */
+    height: auto;
+    display: block;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 0 18px rgba(0, 212, 255, 0.35));
+}
+
+.ccna-badge-mark {
+    display: inline-block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: var(--primary-glow);
+    text-shadow: 0 0 18px rgba(0, 212, 255, 0.55);
+    position: relative;
+    z-index: 2;
+} */
+ .ccna-badge-label {
+    display: inline-block;
+    color: var(--text-dim);
+    font-size: 0.68rem;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.75px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
 /* ============================================
    Projects Section
    ============================================ */
 .projects {
     padding: 100px 0;
-    background: linear-gradient(180deg, var(--bg-darker) 0%, var(--bg-dark) 100%);
+    background: transparent;
     border-top: 1px solid rgba(0, 212, 255, 0.1);
 }
 
@@ -696,7 +749,7 @@ body::after {
    ============================================ */
 .skills {
     padding: 100px 0;
-    background: var(--bg-darker);
+    background: rgba(26, 31, 58, 0.7);
     border-top: 1px solid rgba(0, 212, 255, 0.1);
     border-bottom: 1px solid rgba(0, 212, 255, 0.1);
 }
@@ -797,7 +850,7 @@ body::after {
    ============================================ */
 .experience {
     padding: 100px 0;
-    background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+    background: transparent;
     border-top: 1px solid rgba(0, 212, 255, 0.1);
 }
 
@@ -838,7 +891,7 @@ body::after {
 }
 
 .experience-content {
-    background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(0, 153, 255, 0.1) 100%);
+    background: var(--bg-dark);
     padding: 25px;
     border-radius: 0px;
     border: 2px solid var(--border-color);
@@ -874,7 +927,7 @@ body::after {
    ============================================ */
 .contact {
     padding: 80px 0;
-    background: var(--bg-white);
+    background: rgba(26, 31, 58, 0.7);
     border-top: 2px solid var(--border-color);
 }
 
@@ -925,6 +978,8 @@ body::after {
     display: flex;
     flex-direction: column;
     gap: 15px;
+    background: var(--bg-darkest);
+    padding: 25px;
 }
 
 .contact-form input,
@@ -956,7 +1011,9 @@ body::after {
    Footer
    ============================================ */
 .footer {
-    background: linear-gradient(180deg, var(--tech-dark) 0%, var(--tech-darker) 100%);
+    
+    background: linear-gradient(180deg, rgba(10, 14, 39, 0.8) 0%, rgba(10, 14, 39, 0.6) 100%);
+   /** background: linear-gradient(180deg, var(--tech-dark) 0%, var(--tech-darker) 100%);**/
     color: var(--text-dark);
     padding: 30px 0;
     text-align: center;
